@@ -1,0 +1,61 @@
+name: OMNISTUDIOSMAX
+
+on:
+  push: { branches: [main] }
+  workflow_dispatch:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - name: Install ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Verify engine
+        run: |
+          cd engine
+          python -c "
+          import lens, soul_hex, soul_id, motion, reasoning, prompt_compiler, render
+          assert lens.TOTAL == 1296, lens.TOTAL
+          print('turret', lens.TOTAL)
+          for st in reasoning.STRUCTURES:
+              p = reasoning.plan('a drowned cathedral city', st, 10, 24, 'cosmic')
+              prompt_compiler.compile_plan(p)
+              jobs = prompt_compiler.compile_all_keyframes(p)
+              assert jobs and all(j['prompt'] for j in jobs)
+              for s in p.shots:
+                  lo, hi = reasoning.BANDS[s['size']]
+                  assert lo <= s['lens'].focal <= hi, (st, s['beat'], s['lens'].focal)
+              print('%-15s %d shots %3d jobs %s' % (st, len(p.shots), len(jobs), p.total_cost()['savings']))
+          g = soul_hex.from_mood('cosmic'); g.write_cube('/tmp/g.cube')
+          print('lut ok'); print('ffmpeg', render.have_ffmpeg())
+          "
+      - name: Verify LUT applies
+        run: |
+          ffmpeg -v error -f lavfi -i testsrc=size=256x144:duration=1:rate=1 \
+            -vf lut3d=file=/tmp/g.cube -frames:v 1 /tmp/out.png -y
+          test -s /tmp/out.png && echo "grade applies"
+
+  pages:
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions: { pages: write, id-token: write, contents: read }
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Stage static UI
+        run: |
+          mkdir -p _site && cp web/index.html _site/index.html
+          # Pages has no Python backend; point the UI at a live API if one is set.
+          if [ -n "${{ vars.OMNI_API }}" ]; then
+            sed -i "s#fetch('/api#fetch('${{ vars.OMNI_API }}/api#g; s#\"/api#\"${{ vars.OMNI_API }}/api#g" _site/index.html
+          fi
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: _site }
+      - id: deploy
+        uses: actions/deploy-pages@v4

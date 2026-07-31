@@ -1,0 +1,4 @@
+# OMNISTUDIOSMAX runs on the Python standard library alone — no packages needed.
+# This file is intentionally dependency-free. It exists because Railpack detects
+# a Python project by looking for requirements.txt / pyproject.toml / main.py,
+# and without one of them the build fails with "No start command could be found".

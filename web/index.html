@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0B0E14">
+<title>OMNISTUDIOSMAX — Camera Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@500;700;900&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0B0E14; --panel:#141A24; --panel2:#101620; --rule:#1F2836;
+  --amber:#C9A227; --readout:#7FD1AE; --paper:#E8E4DA; --slug:#6B7686;
+  --alert:#C4553B;
+  --mono:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --disp:'Saira Condensed',Impact,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{
+  background:var(--ink); color:var(--paper); font-family:var(--mono);
+  font-size:13px; line-height:1.5; padding:0 0 4rem;
+  padding-bottom:calc(4rem + env(safe-area-inset-bottom));
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:940px;margin:0 auto;padding:0 14px}
+
+/* ---------- THE SLATE ---------- */
+.slate{
+  background:var(--panel); border:1px solid var(--rule);
+  border-top:none; margin-bottom:18px; overflow:hidden;
+}
+.clapper{display:flex;height:19px}
+.clapper i{flex:1}
+.clapper i:nth-child(odd){background:var(--paper)}
+.clapper i:nth-child(even){background:var(--ink)}
+.slate-body{padding:13px 14px 14px}
+.slate h1{
+  font-family:var(--disp); font-weight:900; font-size:clamp(30px,8.4vw,54px);
+  letter-spacing:.005em; line-height:.92; text-transform:uppercase;
+}
+.slate h1 em{font-style:normal;color:var(--amber)}
+.slate .sub{
+  color:var(--slug); font-size:11px; letter-spacing:.11em;
+  text-transform:uppercase; margin-top:7px;
+}
+.fields{
+  display:grid; grid-template-columns:repeat(4,1fr); gap:1px;
+  background:var(--rule); border:1px solid var(--rule); margin-top:13px;
+}
+.fields div{background:var(--panel2);padding:6px 8px;min-width:0}
+.fields b{
+  display:block; color:var(--slug); font-size:9px; font-weight:500;
+  letter-spacing:.15em; text-transform:uppercase;
+}
+.fields span{
+  display:block; color:var(--readout); font-size:14px; font-weight:600;
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+}
+
+/* ---------- FORM ---------- */
+.deck{border:1px solid var(--rule);background:var(--panel2);margin-bottom:16px}
+.deck-hd{
+  display:flex;align-items:baseline;gap:9px;padding:9px 13px;
+  border-bottom:1px solid var(--rule);background:var(--panel);
+}
+.deck-hd b{
+  font-family:var(--disp);font-weight:700;font-size:15px;
+  letter-spacing:.09em;text-transform:uppercase;
+}
+.deck-hd i{font-style:normal;color:var(--slug);font-size:10px;letter-spacing:.09em}
+.deck-bd{padding:13px}
+label{
+  display:block;color:var(--slug);font-size:9.5px;font-weight:500;
+  letter-spacing:.15em;text-transform:uppercase;margin:0 0 5px;
+}
+input,select,textarea{
+  width:100%;background:var(--ink);color:var(--paper);font-family:var(--mono);
+  font-size:13px;border:1px solid var(--rule);padding:9px 10px;border-radius:0;
+  appearance:none;-webkit-appearance:none;
+}
+textarea{resize:vertical;min-height:70px;line-height:1.55}
+input:focus,select,textarea:focus{outline:none}
+input:focus,textarea:focus,select:focus-visible{border-color:var(--amber)}
+select{
+  background-image:linear-gradient(45deg,transparent 50%,var(--slug) 50%),
+                   linear-gradient(135deg,var(--slug) 50%,transparent 50%);
+  background-position:calc(100% - 14px) 50%,calc(100% - 9px) 50%;
+  background-size:5px 5px,5px 5px;background-repeat:no-repeat;padding-right:28px;
+}
+.row{display:grid;gap:11px;margin-bottom:11px}
+.row.c2{grid-template-columns:1fr 1fr}
+.row.c3{grid-template-columns:repeat(3,1fr)}
+button{
+  width:100%;background:var(--amber);color:var(--ink);border:none;
+  font-family:var(--disp);font-weight:900;font-size:19px;letter-spacing:.11em;
+  text-transform:uppercase;padding:13px;cursor:pointer;border-radius:0;
+}
+button:hover{background:#DDB43A}
+button:active{transform:translateY(1px)}
+button:disabled{background:var(--rule);color:var(--slug);cursor:wait}
+button:focus-visible,a:focus-visible{outline:2px solid var(--readout);outline-offset:2px}
+
+/* ---------- PALETTE STRIP ---------- */
+.swatches{display:flex;height:44px;border:1px solid var(--rule)}
+.swatches div{flex:1;position:relative}
+.swatches div span{
+  position:absolute;bottom:3px;left:0;right:0;text-align:center;
+  font-size:8.5px;letter-spacing:.05em;color:#000;opacity:.62;font-weight:600;
+}
+.gradeline{color:var(--slug);font-size:11.5px;line-height:1.6;margin-top:10px}
+
+/* ---------- CAMERA REPORT ---------- */
+.shot{border-bottom:1px solid var(--rule);padding:13px}
+.shot:last-child{border-bottom:none}
+.shot-hd{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap}
+.no{
+  font-family:var(--disp);font-weight:900;font-size:25px;color:var(--amber);
+  line-height:1;min-width:34px;
+}
+.beat{
+  font-family:var(--disp);font-weight:700;font-size:15px;letter-spacing:.11em;
+  text-transform:uppercase;
+}
+.dur{margin-left:auto;color:var(--readout);font-weight:600;font-size:12px}
+.intent{color:var(--paper);margin:7px 0 9px;font-size:12.5px;line-height:1.55}
+.lensline{
+  display:inline-block;border:1px solid var(--amber);color:var(--amber);
+  padding:3px 8px;font-size:11.5px;font-weight:600;letter-spacing:.03em;
+  margin-bottom:9px;
+}
+.meta{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(74px,1fr));
+  gap:1px;background:var(--rule);border:1px solid var(--rule);
+}
+.meta div{background:var(--panel2);padding:5px 7px}
+.meta b{display:block;color:var(--slug);font-size:8.5px;letter-spacing:.12em;text-transform:uppercase}
+.meta span{color:var(--readout);font-size:12px;font-weight:600}
+.cut{
+  color:var(--slug);font-size:11px;margin-top:9px;padding-left:11px;
+  border-left:2px solid var(--rule);line-height:1.55;
+}
+.cut.warn{border-left-color:var(--alert);color:#D08E7C}
+details{margin-top:9px}
+summary{
+  color:var(--slug);font-size:10px;letter-spacing:.13em;text-transform:uppercase;
+  cursor:pointer;list-style:none;padding:4px 0;
+}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"▸ ";color:var(--amber)}
+details[open] summary::before{content:"▾ "}
+.prompt{
+  background:var(--ink);border:1px solid var(--rule);padding:10px;
+  font-size:11px;line-height:1.65;color:#B9C2CE;word-break:break-word;
+  max-height:190px;overflow:auto;
+}
+
+/* ---------- TALLY ---------- */
+.tally{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:1px;
+  background:var(--rule);border:1px solid var(--rule);
+}
+.tally div{background:var(--panel2);padding:11px 9px;text-align:center}
+.tally b{display:block;font-family:var(--disp);font-weight:900;font-size:26px;color:var(--readout);line-height:1}
+.tally span{display:block;color:var(--slug);font-size:8.5px;letter-spacing:.13em;text-transform:uppercase;margin-top:4px}
+
+/* ---------- MISC ---------- */
+.cmd{
+  background:var(--ink);border:1px solid var(--rule);border-left:2px solid var(--readout);
+  padding:10px;font-size:11.5px;color:var(--readout);
+  overflow-x:auto;white-space:pre;margin-top:11px;
+}
+.note{color:var(--slug);font-size:11px;line-height:1.6;margin-top:10px}
+.note a{color:var(--amber)}
+.err{border-left:2px solid var(--alert);padding:10px 12px;color:#D08E7C;background:var(--panel2);font-size:12px}
+.hidden{display:none}
+.trend{
+  display:block;width:100%;text-align:left;background:var(--panel2);
+  border:1px solid var(--rule);color:var(--paper);padding:9px 11px;
+  margin-bottom:7px;font-family:var(--mono);font-size:12px;font-weight:400;
+  letter-spacing:0;text-transform:none;cursor:pointer;line-height:1.5;
+}
+.trend:hover{border-color:var(--amber);background:var(--panel)}
+.trend i{display:block;font-style:normal;color:var(--slug);font-size:9.5px;letter-spacing:.11em;text-transform:uppercase;margin-top:4px}
+footer{color:var(--slug);font-size:10.5px;text-align:center;margin-top:26px;letter-spacing:.09em;line-height:1.8}
+
+@media(max-width:600px){
+  .fields{grid-template-columns:repeat(2,1fr)}
+  .row.c3{grid-template-columns:1fr 1fr}
+  .row.c3 > :last-child{grid-column:1/-1}
+  .tally{grid-template-columns:1fr 1fr}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<div class="slate">
+  <div class="clapper" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="wrap slate-body">
+    <h1>OMNI<em>STUDIOS</em>MAX</h1>
+    <p class="sub">Cinematic logic layer — every decision made before a pixel is generated</p>
+    <div class="fields">
+      <div><b>Prod</b><span>OMNIBRAIN</span></div>
+      <div><b>Turret</b><span id="f-lenses">—</span></div>
+      <div><b>Roll</b><span id="f-roll">A001</span></div>
+      <div><b>Souls</b><span id="f-souls">—</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <div class="deck">
+    <div class="deck-hd"><b>Shot request</b><i>reasoning engine</i></div>
+    <div class="deck-bd">
+      <div class="row">
+        <div>
+          <label for="concept">Concept</label>
+          <textarea id="concept" placeholder="a drowned cathedral city where the last archivist walks the flooded nave"></textarea>
+        </div>
+      </div>
+      <div class="row c3">
+        <div><label for="structure">Structure</label><select id="structure"></select></div>
+        <div><label for="duration">Seconds</label><input id="duration" type="number" value="12" min="1" max="120" step="1"></div>
+        <div><label for="fps">Frame rate</label>
+          <select id="fps"><option>24</option><option>30</option><option>48</option><option>60</option></select>
+        </div>
+      </div>
+      <div class="row c3">
+        <div><label for="mood">Mood</label><input id="mood" placeholder="cosmic" list="moods">
+          <datalist id="moods"><option>cosmic<option>noir<option>neon<option>luxury<option>nature<option>dream<option>apocalypse<option>blood<option>cold<option>warm</datalist>
+        </div>
+        <div><label for="stock">Film stock</label><select id="stock"></select></div>
+        <div><label for="character">Soul ID</label><input id="character" placeholder="none" list="souls"><datalist id="souls"></datalist></div>
+      </div>
+      <button id="go">Plan the shoot</button>
+      <div class="note" id="status"></div>
+    </div>
+  </div>
+
+  <div class="deck" id="trendbox">
+    <div class="deck-hd"><b>Live pulls</b><i>no-auth sources</i></div>
+    <div class="deck-bd">
+      <div id="trendlist" class="note">Loading what people are searching right now…</div>
+    </div>
+  </div>
+
+  <div id="out" class="hidden">
+    <div class="deck">
+      <div class="deck-hd"><b>Soul HEX</b><i id="hx-id">—</i></div>
+      <div class="deck-bd">
+        <div class="swatches" id="hx-sw"></div>
+        <p class="gradeline" id="hx-line"></p>
+        <a id="hx-lut" download><div class="cmd">↓ download the .cube LUT — ffmpeg -i in.mp4 -vf lut3d=file=grade.cube out.mp4</div></a>
+      </div>
+    </div>
+
+    <div class="deck">
+      <div class="deck-hd"><b>Cost</b><i>keyframes vs per-frame diffusion</i></div>
+      <div class="deck-bd"><div class="tally" id="tally"></div>
+        <p class="note">Only the keyframes are diffused. The Motion Engine solves the in-betweens from real motion vectors, which is what stops the frame-to-frame boiling.</p>
+      </div>
+    </div>
+
+    <div class="deck">
+      <div class="deck-hd"><b>Camera report</b><i id="rep-n">—</i></div>
+      <div id="shots"></div>
+    </div>
+
+    <div class="deck">
+      <div class="deck-hd"><b>Shoot it</b><i>termux</i></div>
+      <div class="deck-bd">
+        <div class="cmd" id="cmdline"></div>
+        <p class="note">Frames are cached by prompt and seed, so re-running an unchanged shot costs nothing.</p>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    1,296 lenses · 7 film stocks · 5 structures<br>
+    Built in Termux on a phone · THEFATHER
+  </footer>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s??"").replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let TAKE = 0;
+
+async function api(path, opts){
+  const r = await fetch(path, opts);
+  const d = await r.json().catch(()=>({error:"bad response from server"}));
+  if(!r.ok) throw new Error(d.error || ("HTTP "+r.status));
+  return d;
+}
+
+(async function boot(){
+  try{
+    const h = await api('/api/health');
+    $('f-lenses').textContent = h.lenses.toLocaleString();
+    $('f-souls').textContent = h.souls;
+    $('structure').innerHTML = h.structures.map(s=>`<option value="${s}">${s.replace(/_/g,' ')}</option>`).join('');
+    $('stock').innerHTML = '<option value="">auto from mood</option>' +
+      h.stocks.map(s=>`<option value="${s}">${s.replace(/_/g,' ')}</option>`).join('');
+    const souls = await api('/api/souls');
+    $('souls').innerHTML = souls.map(s=>`<option value="${esc(s.name)}">`).join('');
+  }catch(e){ $('status').innerHTML = `<div class="err">Server unreachable — ${esc(e.message)}</div>`; }
+  loadTrends();
+})();
+
+async function loadTrends(){
+  try{
+    const t = await api('/api/trends?count=6');
+    const bad = Object.entries(t.sources).filter(([,v])=>!v.ok);
+    if(!t.concepts.length){
+      $('trendlist').innerHTML = `<div class="err">No sources reachable right now. The planner works offline — type a concept above.</div>`;
+      return;
+    }
+    $('trendlist').innerHTML = t.concepts.map(c=>
+      `<button class="trend" data-c="${esc(c.concept)}" data-m="${esc(c.mood)}" data-s="${esc(c.structure)}">${esc(c.concept)}<i>${esc(c.source)} · ${esc(c.mood)} · ${esc(c.structure).replace(/_/g,' ')}</i></button>`
+    ).join('') + (bad.length ? `<p class="note">Unreachable: ${bad.map(([k])=>esc(k)).join(', ')}</p>` : '');
+    document.querySelectorAll('.trend').forEach(b=>b.onclick=()=>{
+      $('concept').value=b.dataset.c; $('mood').value=b.dataset.m; $('structure').value=b.dataset.s;
+      $('concept').scrollIntoView({behavior:'smooth',block:'center'});
+    });
+  }catch(e){
+    $('trendlist').innerHTML = `<div class="err">Trend sources unreachable — ${esc(e.message)}</div>`;
+  }
+}
+
+$('go').onclick = async () => {
+  const concept = $('concept').value.trim();
+  if(!concept){ $('status').innerHTML = `<div class="err">Type a concept first.</div>`; $('concept').focus(); return; }
+  const btn = $('go');
+  btn.disabled = true; btn.textContent = 'Planning…';
+  $('status').textContent = '';
+  try{
+    const p = await api('/api/plan', {
+      method:'POST', headers:{'content-type':'application/json'},
+      body: JSON.stringify({
+        concept, structure:$('structure').value, duration:+$('duration').value,
+        fps:+$('fps').value, mood:$('mood').value.trim()||null,
+        stock:$('stock').value||null, character:$('character').value.trim()||null
+      })
+    });
+    render(p, concept);
+  }catch(e){
+    $('status').innerHTML = `<div class="err">${esc(e.message)}</div>`;
+  }finally{
+    btn.disabled = false; btn.textContent = 'Plan the shoot';
+  }
+};
+
+function render(p, concept){
+  TAKE++;
+  $('f-roll').textContent = 'A' + String(TAKE).padStart(3,'0');
+  $('out').classList.remove('hidden');
+
+  const g = p.grade;
+  $('hx-id').textContent = g.anchor + ' · ' + g.stock.replace(/_/g,' ');
+  $('hx-sw').innerHTML = ['key','fill','accent','shadow','highlight']
+    .map(r=>`<div style="background:${g.palette[r].hex}"><span>${r}</span></div>`).join('');
+  $('hx-line').textContent = g.prompt;
+  const lut = `/api/hex/lut?anchor=${encodeURIComponent(g.anchor)}&scheme=${g.scheme}&stock=${g.stock}`;
+  $('hx-lut').href = lut;
+  $('hx-lut').setAttribute('download', 'soulhex_'+g.anchor.replace('#','')+'.cube');
+
+  const c = p.cost;
+  $('tally').innerHTML = [
+    [c.shots,'shots'], [c.frames,'frames'],
+    [c.keyframes,'diffused'], [c.savings,'cheaper']
+  ].map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join('');
+
+  $('rep-n').textContent = `${p.shots.length} setups · ${p.fps}fps · ${p.duration_s}s`;
+  $('shots').innerHTML = p.shots.map(s=>{
+    const warn = /jump|hard scale|risk/i.test(s.continuity) ? ' warn' : '';
+    return `<div class="shot">
+      <div class="shot-hd">
+        <span class="no">${String(s.index+1).padStart(2,'0')}</span>
+        <span class="beat">${esc(s.beat)}</span>
+        <span class="dur">${s.seconds}s · ${s.cost.frames}f</span>
+      </div>
+      <p class="intent">${esc(s.intent)}</p>
+      <span class="lensline">${esc(s.lens.id)} — ${esc(s.lens.designation)}</span>
+      <div class="meta">
+        <div><b>Size</b><span>${esc(s.size)}</span></div>
+        <div><b>FOV</b><span>${s.lens.fov_deg}°</span></div>
+        <div><b>Light</b><span>${esc(s.light)}</span></div>
+        <div><b>Physics</b><span>${esc(s.physics)}</span></div>
+        <div><b>Keys</b><span>${s.cost.keyframes}</span></div>
+        <div><b>Saving</b><span>${esc(s.cost.savings)}</span></div>
+      </div>
+      <p class="cut${warn}">${esc(s.continuity)}</p>
+      <details><summary>Compiled prompt</summary><div class="prompt">${esc(s.prompt)}</div></details>
+    </div>`;
+  }).join('');
+
+  const q = s => `'${String(s).replace(/'/g,"'\\''")}'`;
+  $('cmdline').textContent =
+    `python3 omnistudios.py shoot ${q(concept)} \\\n  --structure ${p.structure} --duration ${p.duration_s} --fps ${p.fps}` +
+    (p.meta.mood ? ` \\\n  --mood ${q(p.meta.mood)}` : '') +
+    (p.soul ? ` \\\n  --character ${q(p.soul.name)}` : '');
+
+  $('out').scrollIntoView({behavior:'smooth',block:'start'});
+}
+</script>
+</body>
+</html>
